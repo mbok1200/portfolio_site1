@@ -3,21 +3,32 @@
 {% block title %}Галерея - {{ site_name }}{% endblock %}
 
 {% block content %}
-  <!-- Gallery Section -->
   <section id="gallery" class="gallery-section">
+
+    <!-- Gallery Hero Header -->
+    <div class="gallery-hero">
+      <div class="gallery-hero-label">
+        <span class="gallery-hero-line"></span>
+        <span class="gallery-hero-site">{{ site_name }}</span>
+        <span class="gallery-hero-line"></span>
+      </div>
+      <h1 class="gallery-hero-title">Галерея</h1>
+      <p class="gallery-hero-desc">
+        Дослідження давніх легенд через сучасне мистецтво. Кожна робота<br>
+        розповідає унікальну історію української міфології.
+      </p>
+    </div>
+
     <!-- Category Filter -->
     {% if categories is not empty %}
-      <div class="container d-flex justify-content-center mb-4 pt-2">
-        <div class="btn-group" role="group">
-          <a 
-            href="{{ base }}gallery" 
-            class="btn btn-outline-secondary {% if not category %}active{% endif %}"
-          >
-            Усі роботи
+      <div class="container d-flex justify-content-center mb-3">
+        <div class="btn-group gallery-filter-group" role="group">
+          <a href="{{ base }}gallery" class="btn btn-outline-secondary {% if not category %}active{% endif %}">
+            Всі
           </a>
           {% for cat in categories %}
-            <a 
-              href="{{ base }}gallery?category={{ cat.category|url_encode }}" 
+            <a
+              href="{{ base }}gallery?category={{ cat.category|url_encode }}"
               class="btn btn-outline-secondary {% if category == cat.category %}active{% endif %}"
             >
               {{ cat.category|sanitize }}
@@ -27,31 +38,61 @@
       </div>
     {% endif %}
 
+    <!-- Works Count -->
+    <div class="gallery-count-row">
+      <span class="gallery-count-line"></span>
+      <span class="gallery-count-text">{{ total_works }} {{ total_works == 1 ? 'РОБОТА' : (total_works in [2,3,4] ? 'РОБОТИ' : 'РОБІТ') }}</span>
+      <span class="gallery-count-line"></span>
+    </div>
+
     <!-- Artworks Grid -->
     {% if works is empty %}
       <div class="container py-5">
-        <div class="alert alert-info text-center">
-          Роботи не знайдені
-        </div>
+        <div class="alert alert-info text-center">Роботи не знайдені</div>
       </div>
     {% else %}
-      {% for work in works %}
-        <div class="artwork-container" data-aos="fade-up">
-          <div class="artwork-image">
-            <img 
-              src="{{ work.image|sanitize }}" 
-              alt="{{ work.title|sanitize }}" 
-              loading="lazy"
-            >
-          </div>
-          <div class="artwork-caption">
-            <h2 class="artwork-title">{{ work.title|sanitize }}</h2>
-            <p class="artwork-description">
-              {{ work.description|sanitize|nl2br }}
-            </p>
-          </div>
+      <div class="container">
+        <div class="gallery-grid">
+          {% for work in works %}
+            <div class="gallery-card" data-aos="fade-up">
+              <div class="card-image-wrapper">
+                <img
+                  src="{{ work.image|sanitize }}"
+                  alt="{{ work.title|sanitize }}"
+                  loading="lazy"
+                  class="card-image"
+                >
+                <div class="card-badge-left">
+                  {% if work.category %}
+                    <span class="badge-category">{{ work.category|sanitize }}</span>
+                  {% endif %}
+                </div>
+                <div class="card-badge-right">
+                  <span class="badge-year">{{ work.created_at|date('Y') }}</span>
+                </div>
+              </div>
+              <div class="card-content">
+                <h3 class="card-title">{{ work.title|sanitize }}</h3>
+                {% if work.author_name %}
+                  <p class="card-author">{{ work.author_name|sanitize }}</p>
+                {% endif %}
+                <p class="card-description">
+                  {{ work.description|sanitize|truncate(120) }}
+                </p>
+                <div class="card-footer-row">
+                  <a href="#" class="card-view-link">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
+                      <path d="M16 8s-3-5.5-8-5.5S0 8 0 8s3 5.5 8 5.5S16 8 16 8zM1.173 8a13.133 13.133 0 0 1 1.66-2.043C4.12 4.668 5.88 3.5 8 3.5c2.12 0 3.879 1.168 5.168 2.457A13.133 13.133 0 0 1 14.828 8c-.058.087-.122.183-.195.288-.335.48-.83 1.12-1.465 1.755C11.879 11.332 10.119 12.5 8 12.5c-2.12 0-3.879-1.168-5.168-2.457A13.134 13.134 0 0 1 1.172 8z"/>
+                      <path d="M8 5.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM4.5 8a3.5 3.5 0 1 1 7 0 3.5 3.5 0 0 1-7 0z"/>
+                    </svg>
+                    Переглянути
+                  </a>
+                </div>
+              </div>
+            </div>
+          {% endfor %}
         </div>
-      {% endfor %}
+      </div>
 
       <!-- Pagination -->
       {% if total_pages > 1 %}
@@ -60,51 +101,34 @@
             <ul class="pagination">
               {% if has_prev %}
                 <li class="page-item">
-                  <a class="page-link" href="{{ base }}gallery?page={{ current_page - 1 }}{% if category %}&category={{ category|url_encode }}{% endif %}">
-                    ← Попередня
-                  </a>
+                  <a class="page-link" href="{{ base }}gallery?page={{ current_page - 1 }}{% if category %}&category={{ category|url_encode }}{% endif %}">← Попередня</a>
                 </li>
               {% else %}
-                <li class="page-item disabled">
-                  <span class="page-link">← Попередня</span>
-                </li>
+                <li class="page-item disabled"><span class="page-link">← Попередня</span></li>
               {% endif %}
 
               {% for page_num in 1..total_pages %}
                 {% if page_num == current_page %}
                   <li class="page-item active">
-                    <span class="page-link">
-                      {{ page_num }}
-                      <span class="visually-hidden">(поточна сторінка)</span>
-                    </span>
+                    <span class="page-link">{{ page_num }}<span class="visually-hidden">(поточна сторінка)</span></span>
                   </li>
                 {% elseif (page_num == 1 or page_num == total_pages) or (page_num >= current_page - 1 and page_num <= current_page + 1) %}
                   <li class="page-item">
-                    <a class="page-link" href="{{ base }}gallery?page={{ page_num }}{% if category %}&category={{ category|url_encode }}{% endif %}">
-                      {{ page_num }}
-                    </a>
+                    <a class="page-link" href="{{ base }}gallery?page={{ page_num }}{% if category %}&category={{ category|url_encode }}{% endif %}">{{ page_num }}</a>
                   </li>
                 {% elseif page_num == 2 and current_page > 3 %}
-                  <li class="page-item disabled">
-                    <span class="page-link">…</span>
-                  </li>
+                  <li class="page-item disabled"><span class="page-link">…</span></li>
                 {% elseif page_num == total_pages - 1 and current_page < total_pages - 2 %}
-                  <li class="page-item disabled">
-                    <span class="page-link">…</span>
-                  </li>
+                  <li class="page-item disabled"><span class="page-link">…</span></li>
                 {% endif %}
               {% endfor %}
 
               {% if has_next %}
                 <li class="page-item">
-                  <a class="page-link" href="{{ base }}gallery?page={{ current_page + 1 }}{% if category %}&category={{ category|url_encode }}{% endif %}">
-                    Наступна →
-                  </a>
+                  <a class="page-link" href="{{ base }}gallery?page={{ current_page + 1 }}{% if category %}&category={{ category|url_encode }}{% endif %}">Наступна →</a>
                 </li>
               {% else %}
-                <li class="page-item disabled">
-                  <span class="page-link">Наступна →</span>
-                </li>
+                <li class="page-item disabled"><span class="page-link">Наступна →</span></li>
               {% endif %}
             </ul>
           </nav>
@@ -113,6 +137,5 @@
     {% endif %}
   </section>
 
-  <!-- Footer -->
   {% include 'footer.html.twig' %}
 {% endblock %}

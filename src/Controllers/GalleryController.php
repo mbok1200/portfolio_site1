@@ -21,8 +21,10 @@ class GalleryController extends BaseController
       $categories = $workModel->getCategories();
 
       // Отримати роботи з пагінацією
-      $works = $workModel->getPaginated($page, self::PER_PAGE, $category ? sanitize_input($category) : null);
-      $totalPages = $workModel->getTotalPages(self::PER_PAGE, $category ? sanitize_input($category) : null);
+      $sanitizedCategory = $category ? sanitize_input($category) : null;
+      $works = $workModel->getPaginated($page, self::PER_PAGE, $sanitizedCategory);
+      $totalPages = $workModel->getTotalPages(self::PER_PAGE, $sanitizedCategory);
+      $totalWorks = $workModel->getTotal($sanitizedCategory);
 
     } catch (\Exception $e) {
       require_once __DIR__ . '/../../includes/helpers.php';
@@ -31,6 +33,7 @@ class GalleryController extends BaseController
       $categories = [];
       $page = 1;
       $totalPages = 0;
+      $totalWorks = 0;
     }
 
     $this->render('gallery.html.twig', [
@@ -39,6 +42,7 @@ class GalleryController extends BaseController
       'category' => $category,
       'current_page' => $page,
       'total_pages' => $totalPages,
+      'total_works' => $totalWorks,
       'has_prev' => $page > 1,
       'has_next' => $page < $totalPages,
       'logged_out' => $this->getQuery('logged_out', 0),

@@ -208,15 +208,15 @@ class Work
     $perPage = max(1, (int)$perPage); // Переконатися що perPage >= 1
     $offset = ($page - 1) * $perPage;
 
-    $query = 'SELECT * FROM works';
+    $query = 'SELECT w.*, u.name as author_name FROM works w LEFT JOIN users u ON w.user_id = u.id';
     $params = [];
 
     if ($category) {
-      $query .= ' WHERE category = :category';
+      $query .= ' WHERE w.category = :category';
       $params[':category'] = $category;
     }
 
-    $query .= ' ORDER BY created_at DESC LIMIT :limit OFFSET :offset';
+    $query .= ' ORDER BY w.created_at DESC LIMIT :limit OFFSET :offset';
     $params[':limit'] = $perPage;
     $params[':offset'] = $offset;
 

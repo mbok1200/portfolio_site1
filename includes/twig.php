@@ -30,6 +30,13 @@ $twig->addFilter(new \Twig\TwigFilter('sanitize', function($text) {
     return sanitize_input($text);
 }));
 
+$twig->addFilter(new \Twig\TwigFilter('truncate', function($text, $length = 120, $suffix = '...') {
+    if (strlen($text) > $length) {
+        return substr($text, 0, $length) . $suffix;
+    }
+    return $text;
+}));
+
 // Переконуємось що сесія запущена
 if (session_status() === PHP_SESSION_NONE) {
     session_start();
